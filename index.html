@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 месяцев и сезоны — Квест по информатике</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-strong: #0369a1;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --font: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    }
+
+    body[data-season="winter"] {
+      --bg: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0e7ff 100%);
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-strong: #0369a1;
+    }
+    body[data-season="spring"] {
+      --bg: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 50%, #fef9c3 100%);
+      --accent: #16a34a;
+      --accent-soft: #dcfce7;
+      --accent-strong: #15803d;
+    }
+    body[data-season="summer"] {
+      --bg: linear-gradient(135deg, #fef3c7 0%, #fffbeb 50%, #ffedd5 100%);
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --accent-strong: #c2410c;
+    }
+    body[data-season="autumn"] {
+      --bg: linear-gradient(135deg, #ffedd5 0%, #fef2f2 50%, #f3e8ff 100%);
+      --accent: #9333ea;
+      --accent-soft: #f3e8ff;
+      --accent-strong: #7e22ce;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Шапка */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+    }
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.15;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .student-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .student-inputs input {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      background: #f8fafc;
+      outline: none;
+      transition: 0.2s;
+    }
+    .student-inputs input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-wrap {
+      flex: 1 1 220px;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #22c55e);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Кнопки */
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-ghost {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-ghost:hover { background: #f8fafc; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-bad { background: var(--bad); color: #fff; }
+
+    /* Навигация по сезонам и месяцам */
+    .nav-panel {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .season-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .season-tab {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.85);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .season-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .month-btn {
+      background: rgba(255,255,255,0.9);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      transition: 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+    }
+    .month-btn:hover { transform: translateY(-2px); border-color: var(--accent-soft); }
+    .month-btn.active { border-color: var(--accent); background: #fff; }
+    .month-btn.done { background: var(--ok-soft); border-color: #86efac; }
+    .month-btn .m-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .month-btn .m-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Основная карточка задания */
+    .stage {
+      margin-top: 14px;
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.9);
+      overflow: hidden;
+    }
+    .stage-hero {
+      padding: 18px 20px;
+      background: linear-gradient(120deg, var(--accent-soft), #ffffff);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 320px;
+    }
+    .hero-svg {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(15,23,42,0.08);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(20px, 2.5vw, 28px);
+    }
+    .hero-desc {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .stage-body {
+      padding: 18px 20px 22px;
+    }
+
+    .task-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-soft); color: #166534; border: 1px solid #86efac; }
+    .feedback.warn { background: var(--warn-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .feedback.bad { background: var(--bad-soft); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Интересный факт */
+    .fact-card {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: linear-gradient(120deg, #fef9c3, #e0f2fe);
+      border: 1px solid #bae6fd;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      animation: popIn 0.35s ease;
+    }
+    .fact-card.show { display: flex; }
+    .fact-icon { font-size: 28px; line-height: 1; }
+    .fact-card h4 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
+    .fact-card p { margin: 0; font-size: 14px; line-height: 1.45; color: #334155; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 1. ЯНВАРЬ — Найди пару 64 карточки */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 900px) {
+      .memory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .mem-card {
+      aspect-ratio: 1 / 0.9;
+      perspective: 700px;
+      cursor: pointer;
+    }
+    .mem-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+      border-radius: 12px;
+    }
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner {
+      transform: rotateY(180deg);
+    }
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      text-align: center;
+      font-weight: 700;
+      user-select: none;
+      border: 1px solid var(--border);
+    }
+    .mem-front {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 20px;
+    }
+    .mem-back {
+      background: #fff;
+      color: var(--text);
+      transform: rotateY(180deg);
+      font-size: clamp(9px, 1vw, 12px);
+      line-height: 1.15;
+    }
+    .mem-card.matched .mem-back {
+      background: var(--ok-soft);
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    /* 2. ФЕВРАЛЬ — Сопоставление 16 терминов */
+    .match-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .match-layout { grid-template-columns: 1fr; }
+    }
+    .match-col { display: grid; gap: 8px; }
+    .match-item {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: 0.15s;
+      text-align: left;
+    }
+    .match-item:hover { border-color: var(--accent); background: #fff; }
+    .match-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .match-item.paired { border-color: #4ade80; background: var(--ok-soft); }
+    .match-item.wrong { border-color: #f87171; background: var(--bad-soft); }
+    .badge-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 3. МАРТ — Пропуски */
+    .cloze-list { display: grid; gap: 10px; }
+    .cloze-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .cloze-input {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      width: 170px;
+      max-width: 100%;
+      margin: 0 4px;
+      background: #fff;
+      outline: none;
+    }
+    .cloze-input:focus { border-color: var(--accent); }
+    .cloze-input.ok { border-color: var(--ok); background: var(--ok-soft); }
+    .cloze-input.bad { border-color: var(--bad); background: var(--bad-soft); }
+
+    /* Тесты / Правда или ложь / Квиз */
+    .q-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .q-card h4 { margin: 0 0 10px; font-size: 15px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.ok { border-color: var(--ok); background: var(--ok-soft); color: #166534; }
+    .opt-btn.bad { border-color: var(--bad); background: var(--bad-soft); color: #991b1b; }
+
+    /* 6. МАЙ — Анаграммы */
+    .anagram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .anagram-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .letters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .letter-tile {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* 8. ИЮЛЬ — Сортировка по корзинам */
+    .pool-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      min-height: 58px;
+    }
+    .drag-chip {
+      background: #fff;
+      border: 2px solid var(--accent);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .drag-chip.active { background: var(--accent); color: #fff; }
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .bin {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .bin h4 { margin: 0; font-size: 14px; color: var(--accent-strong); }
+    .bin-items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* 9. АВГУСТ — Шифры */
+    .cipher-table {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .cipher-chip {
+      background: #fff;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-weight: 700;
+    }
+
+    /* 10. СЕНТЯБРЬ — Дебаггер */
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .code-line {
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+    }
+    .code-line:hover { background: rgba(255,255,255,0.08); }
+    .code-line.selected { background: rgba(239, 68, 68, 0.35); }
+    .line-no { color: #64748b; user-select: none; width: 18px; text-align: right; }
+
+    /* 11. ОКТЯБРЬ — Расставь по порядку */
+    .order-list { display: grid; gap: 6px; }
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* 12. НОЯБРЬ — Филворд / сетка терминов */
+    .word-clue {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .word-clue.ok { background: var(--ok-soft); border-color: #86efac; }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal h2 { margin-top: 0; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+    }
+    th { background: #f8fafc; }
+
+    /* Конфетти */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .footer-nav {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body data-season="winter">
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-badge" id="seasonBadge">❄️</div>
+          <div>
+            <h1>12 месяцев и сезоны</h1>
+            <p>Экспедиция по календарю информатики · 40 минут урока</p>
+          </div>
+        </div>
+
+        <div class="student-inputs">
+          <input type="text" id="studentName" placeholder="Имя и Фамилия" aria-label="Имя и Фамилия" />
+          <input type="text" id="studentClass" placeholder="Класс (например 6А)" style="width: 145px;" aria-label="Класс" />
+          <button class="btn btn-ghost btn-sm" id="btnTeacher">🔑 Учителю</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="timer-box">
+          <span>⏱️</span>
+          <span id="timerDisplay">40:00</span>
+          <button class="btn btn-sm" id="btnTimerToggle">Старт</button>
+          <button class="btn btn-ghost btn-sm" id="btnTimerReset">↺</button>
+        </div>
+
+        <div class="progress-wrap">
+          <strong id="progressText" style="font-size:13px; white-space:nowrap;">0/12 месяцев</strong>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="pill">⭐ Очки: <span id="scoreDisplay">0</span></span>
+          <button class="btn btn-ok btn-sm" id="btnFinish">🏆 Итог / Сертификат</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="nav-panel">
+      <div class="season-tabs" id="seasonTabs"></div>
+      <div class="months-grid" id="monthsGrid"></div>
+    </section>
+
+    <main class="stage">
+      <div class="stage-hero">
+        <div class="hero-left">
+          <div class="hero-svg" id="heroSvg"></div>
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--accent-strong); text-transform:uppercase; letter-spacing:0.06em;" id="heroSeason"></div>
+            <h2 class="hero-title" id="heroTitle"></h2>
+            <p class="hero-desc" id="heroDesc"></p>
+          </div>
+        </div>
+        <div id="heroStatus"></div>
+      </div>
+
+      <div class="stage-body">
+        <div id="taskContainer"></div>
+        <div class="feedback" id="taskFeedback"></div>
+
+        <div class="fact-card" id="factCard">
+          <div class="fact-icon">💡</div>
+          <div>
+            <h4>Интересный факт месяца</h4>
+            <p id="factText"></p>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn btn-ghost" id="btnPrevMonth">← Предыдущий месяц</button>
+          <button class="btn" id="btnNextMonth">Следующий месяц →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Модальное окно: Итог / Сертификат -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:48px;">🏆</div>
+      <h2>Сертификат участника квеста</h2>
+      <p id="certText" style="font-size:16px; line-height:1.5; color:#334155;"></p>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:16px 0;">
+        <span class="pill">Пройдено: <strong id="certDone">0/12</strong></span>
+        <span class="pill">Очки: <strong id="certScore">0</strong></span>
+        <span class="pill">Время: <strong id="certTime">00:00</strong></span>
+      </div>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button class="btn" id="btnExportCSV">📄 Скачать отчёт CSV</button>
+        <button class="btn btn-ghost" id="btnExportJSON">💾 Сохранить JSON</button>
+        <button class="btn btn-ok" onclick="closeModal('resultModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Учителю -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0;">Панель учителя</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('teacherModal')">✕</button>
+      </div>
+      <div id="teacherPinView" style="margin-top:14px;">
+        <p style="margin-top:0; color:var(--muted);">Введите PIN-код учителя для просмотра результатов и сброса прогресса (по умолчанию: <code>1234</code>).</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="password" id="teacherPinInput" placeholder="PIN-код" style="border:1px solid var(--border); border-radius:10px; padding:8px 12px;" />
+          <button class="btn" id="btnTeacherLogin">Войти</button>
+        </div>
+        <p id="teacherPinError" style="color:var(--bad); font-size:13px; margin-top:8px;"></p>
+      </div>
+      <div id="teacherContentView" style="display:none; margin-top:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-sm" id="btnTeacherCSV">📄 Скачать CSV</button>
+          <button class="btn btn-ghost btn-sm" id="btnTeacherJSON">💾 Сохранить JSON</button>
+          <button class="btn btn-bad btn-sm" id="btnResetAll">🗑 Сбросить весь прогресс</button>
+        </div>
+        <div class="table-wrap" id="teacherTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Настройка PIN-кода учителя
+    const TEACHER_PIN = "1234";
+    const STORAGE_KEY = "informatics_12_months_quest_v1";
+    const TOTAL_TIME_SEC = 40 * 60;
+
+    // Нормализация ответа: нижний регистр, удаление лишних пробелов, замена латиницы-двойников на кириллицу
+    const LOOKALIKE_MAP = {
+      a: "а", e: "е", o: "о", p: "р", c: "с", x: "х",
+      y: "у", k: "к", m: "м", t: "т", b: "в", h: "н"
+    };
+
+    function normalizeAnswer(str) {
+      if (str === null || str === undefined) return "";
+      let s = String(str).toLowerCase().trim().replace(/\s+/g, " ");
+      s = s.split("").map(ch => LOOKALIKE_MAP[ch] || ch).join("");
+      return s;
+    }
+
+    function isCorrectAnswer(userInput, acceptedList) {
+      const normUser = normalizeAnswer(userInput);
+      if (!normUser) return false;
+      return acceptedList.some(ans => normalizeAnswer(ans) === normUser);
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // SVG-иллюстрации без внешних зависимостей
+    function getMonthSVG(monthId, season) {
+      const colors = {
+        winter: ["#0284c7", "#38bdf8", "#e0f2fe"],
+        spring: ["#16a34a", "#4ade80", "#dcfce7"],
+        summer: ["#ea580c", "#fbbf24", "#ffedd5"],
+        autumn: ["#9333ea", "#f97316", "#f3e8ff"]
+      }[season];
+      const icons = {
+        1: "❄️", 2: "🔗", 3: "📝", 4: "🎯", 5: "🔤", 6: "🛡️",
+        7: "🗂️", 8: "🔐", 9: "🐞", 10: "📊", 11: "🧩", 12: "🏆"
+      };
+      return `
+        <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="${colors[2]}" />
+          <circle cx="50" cy="14" r="6" fill="${colors[1]}" opacity="0.7" />
+          <circle cx="14" cy="50" r="5" fill="${colors[0]}" opacity="0.25" />
+          <text x="32" y="41" text-anchor="middle" font-size="28">${icons[monthId]}</text>
+        </svg>
+      `;
+    }
+
+    const SEASONS = [
+      { id: "winter", name: "Зима", icon: "❄️", months: [1, 2, 12] },
+      { id: "spring", name: "Весна", icon: "🌱", months: [3, 4, 5] },
+      { id: "summer", name: "Лето", icon: "☀️", months: [6, 7, 8] },
+      { id: "autumn", name: "Осень", icon: "🍂", months: [9, 10, 11] }
+    ];
+
+    const MONTHS = [
+      { id: 1, name: "Январь", season: "winter", typeName: "Найди пару (64 шт)", title: "Найди пару: 64 карточки", desc: "Найди все 32 пары «термин — значение». Сетка 8×8.", points: 150, fact: "Самый первый компьютерный баг был настоящим мотыльком! В 1947 году его нашли в реле компьютера Mark II и вклеили в журнал." },
+      { id: 2, name: "Февраль", season: "winter", typeName: "Сопоставление (16)", title: "Сопоставление: 16 терминов", desc: "Кликни сначала на термин слева, затем на его определение справа.", points: 120, fact: "В 1 байте ровно 8 бит. Этого хватает, чтобы закодировать 256 различных символов (от 0 до 255)." },
+      { id: 3, name: "Март", season: "spring", typeName: "Пропуски (10)", title: "Дополни пропуск: 10 слов", desc: "Впиши пропущенные слова. Регистр и похожие буквы кириллицы/латиницы учитываются автоматически!", points: 120, fact: "Слово «алгоритм» произошло от имени великого математика IX века аль-Хорезми." },
+      { id: 4, name: "Апрель", season: "spring", typeName: "Тест (10 вопросов)", title: "Тест: кодирование и двоичный код", desc: "Выбери один правильный ответ в каждом из 10 вопросов.", points: 100, fact: "Любая фотография, музыка и видео внутри компьютера хранятся исключительно в виде нулей и единиц." },
+      { id: 5, name: "Май", season: "spring", typeName: "Анаграммы (10)", title: "Собери слово: 10 анаграмм", desc: "Расшифруй 10 терминов информатики из перемешанных букв.", points: 110, fact: "Клавиша Space (пробел) — самая часто нажимаемая клавиша на клавиатуре почти во всём мире." },
+      { id: 6, name: "Июнь", season: "summer", typeName: "Правда или ложь (12)", title: "Правда или ложь: кибербезопасность", desc: "Определи, какие из 12 утверждений о безопасности в сети правдивы, а какие — ложь.", points: 100, fact: "Длина пароля важнее сложности: пароль из 12–14 случайных символов взломать в миллионы раз труднее, чем короткий." },
+      { id: 7, name: "Июль", season: "summer", typeName: "Сортировка (16)", title: "Сортировка по корзинам: 16 объектов", desc: "Нажми на карточку, а затем на подходящую корзину (или перетащи её мышью).", points: 120, fact: "Первая компьютерная мышь была сделана из дерева в 1964 году и имела всего одну кнопку." },
+      { id: 8, name: "Август", season: "summer", typeName: "Шифры (5)", title: "Расшифруй код: 5 загадок", desc: "Используй таблицу-подсказку и расшифруй слова из двоичного кода, шифра Цезаря и азбуки Морзе.", points: 110, fact: "Шифр Цезаря использовался ещё в Древнем Риме для защиты секретных военных сообщений." },
+      { id: 9, name: "Сентябрь", season: "autumn", typeName: "Дебаггер (5)", title: "Найди ошибку в коде (Дебаггер)", desc: "Кликни на строку с ошибкой в каждом из 5 фрагментов кода.", points: 110, fact: "Язык Python назван не в честь змеи, а в честь британского комедийного шоу «Летающий цирк Монти Пайтона»." },
+      { id: 10, name: "Октябрь", season: "autumn", typeName: "Порядок (4 цепочки)", title: "Расставь по порядку: 4 цепочки", desc: "Используй кнопки ↑ и ↓, чтобы расположить элементы в верной последовательности.", points: 100, fact: "Первый жёсткий диск 1956 года весил почти тонну, а вмещал всего 5 мегабайт данных — как одна современная фотография." },
+      { id: 11, name: "Ноябрь", season: "autumn", typeName: "Сетка слов (10)", title: "Термины ПК: 10 определений", desc: "Отгадай и впиши 10 ключевых терминов по аппаратной части и ПО компьютера.", points: 120, fact: "Современный процессор может выполнять миллиарды простых операций за одну секунду." },
+      { id: 12, name: "Декабрь", season: "winter", typeName: "Финальный квиз (10)", title: "Финальный квиз-микс года", desc: "10 комбинированных вопросов по всем темам. В конце тебя ждёт праздничный салют!", points: 150, fact: "Поздравляем! Информатика объединяет математику, логику и творчество — и ты уже уверенно в ней ориентируешься." }
+    ];
+
+    // ===================== ДАННЫЕ ЗАДАНИЙ =====================
+
+    // 1. Январь: 32 пары = 64 карточки
+    const JAN_PAIRS = [
+      ["Бит", "0 или 1"], ["Байт", "8 бит"], ["Алгоритм", "Пошаговый план"], ["Пиксель", "Точка экрана"],
+      ["Цикл", "Повтор действий"], ["Переменная", "Ячейка данных"], ["URL", "Адрес сайта"], ["Браузер", "Просмотр сайтов"],
+      ["CPU", "Процессор"], ["RAM", "Оперативная память"], ["SSD", "Быстрый диск"], ["Файл", "Блок данных"],
+      ["Папка", "Хранилище файлов"], ["Клавиатура", "Ввод текста"], ["Мышь", "Курсор на экране"], ["Монитор", "Вывод картинки"],
+      ["Принтер", "Печать на бумаге"], ["Сканер", "Оцифровка бумаги"], ["Микрофон", "Ввод звука"], ["Динамик", "Вывод звука"],
+      ["Сеть", "Связь устройств"], ["Сервер", "Главный компьютер"], ["IP-адрес", "Номер в сети"], ["Wi-Fi", "Беспроводная сеть"],
+      ["Пароль", "Секретный ключ"], ["Вирус", "Вредная программа"], ["Брандмауэр", "Сетевой щит"], ["Код", "Текст программы"],
+      ["Скрипт", "Мини-программа"], ["Баг", "Ошибка в коде"], ["Python", "Язык с print()"], ["HTML", "Язык веб-страниц"]
+    ];
+
+    // 2. Февраль: 16 терминов сопоставления
+    const FEB_PAIRS = [
+      ["Алгоритм", "Последовательность шагов для решения задачи"],
+      ["Байт", "Единица измерения, равная 8 битам"],
+      ["Пиксель", "Наименьший элемент растрового изображения"],
+      ["Браузер", "Программа для открытия веб-страниц"],
+      ["Оперативная память (RAM)", "Временная быстрая память для запущенных программ"],
+      ["Процессор (CPU)", "Устройство, выполняющее вычисления и команды"],
+      ["Антивирус", "Программа для поиска и удаления вредоносного ПО"],
+      ["Архиватор", "Программа для сжатия файлов (.zip, .rar)"],
+      [".jpg", "Популярный формат сжатых фотографий"],
+      [".mp3", "Формат хранения звуковых файлов и музыки"],
+      [".py", "Расширение файла с кодом на языке Python"],
+      [".html", "Расширение файла веб-страницы"],
+      ["Фишинг", "Обман для кражи паролей через поддельные сайты"],
+      ["Цикл", "Конструкция, повторяющая команды несколько раз"],
+      ["Условие (if)", "Выбор действия в зависимости от истинности проверки"],
+      ["Облачное хранилище", "Хранение файлов на серверах в Интернете"]
+    ];
+
+    // 3. Март: 10 пропусков
+    const MAR_CLOZE = [
+      { before: "1. Пошаговая инструкция для исполнителя называется ", after: ".", answers: ["алгоритм", "algorithm"] },
+      { before: "2. Минимальная единица измерения информации — это ", after: " (0 или 1).", answers: ["бит", "bit"] },
+      { before: "3. В одном байте содержится ровно ", after: " бит.", answers: ["8", "восемь"] },
+      { before: "4. Многократное повторение одних и тех же команд называется ", after: ".", answers: ["цикл", "loop"] },
+      { before: "5. Именованная область памяти для хранения значения — это ", after: ".", answers: ["переменная", "variable"] },
+      { before: "6. Для проверки условия в Python используется ключевое слово ", after: ".", answers: ["if", "если"] },
+      { before: "7. Программа для просмотра сайтов в Интернете — это ", after: ".", answers: ["браузер", "browser"] },
+      { before: "8. Информация на экране состоит из маленьких цветных точек — ", after: ".", answers: ["пикселей", "пиксель", "пиксели", "pixel", "pixels"] },
+      { before: "9. Секретная комбинация символов для защиты аккаунта — это ", after: ".", answers: ["пароль", "password"] },
+      { before: "10. Ошибка в программе, из-за которой она работает неверно, называется ", after: ".", answers: ["баг", "bug", "ошибка"] }
+    ];
+
+    // 4. Апрель: 10 вопросов теста
+    const APR_QUIZ = [
+      { q: "1. Сколько бит в 1 байте?", opts: ["4", "8", "10", "16"], correct: 1 },
+      { q: "2. Какое число в двоичной системе соответствует числу 2?", opts: ["01", "10", "11", "100"], correct: 1 },
+      { q: "3. Сколько байт в 1 килобайте (по двоичной системе)?", opts: ["100", "512", "1000", "1024"], correct: 3 },
+      { q: "4. Какие цифры используются в двоичном коде?", opts: ["0 и 1", "1 и 2", "0 до 9", "0 и 2"], correct: 0 },
+      { q: "5. Число 101 в двоичной системе в десятичной равно:", opts: ["3", "4", "5", "6"], correct: 2 },
+      { q: "6. Сколько различных значений можно закодировать 2 битами?", opts: ["2", "3", "4", "8"], correct: 2 },
+      { q: "7. Что больше по объёму?", opts: ["1000 бит", "100 байт", "1 КБ", "1 МБ"], correct: 3 },
+      { q: "8. В какой системе счисления мы считаем в обычной жизни?", opts: ["Двоичной", "Восьмеричной", "Десятичной", "Шестнадцатеричной"], correct: 2 },
+      { q: "9. Какое число больше: двоичное 111 или десятичное 6?", opts: ["111 (это 7)", "6", "Они равны", "Нельзя сравнить"], correct: 0 },
+      { q: "10. Как называется перевод информации в удобный для компьютера вид?", opts: ["Печать", "Кодирование", "Стирание", "Форматирование"], correct: 1 }
+    ];
+
+    // 5. Май: 10 анаграмм
+    const MAY_ANAGRAMS = [
+      { scrambled: "ИМГЛАТРО", hint: "Пошаговый план действий", answers: ["алгоритм"] },
+      { scrambled: "НРОИТМО", hint: "Экран компьютера", answers: ["монитор"] },
+      { scrambled: "ЙБТА", hint: "8 бит", answers: ["байт"] },
+      { scrambled: "РИНПТРЕ", hint: "Печатает на бумаге", answers: ["принтер"] },
+      { scrambled: "СЕРЕВР", hint: "Мощный компьютер в сети", answers: ["сервер"] },
+      { scrambled: "ЛОПАЬР", hint: "Секрет для входа в аккаунт", answers: ["пароль"] },
+      { scrambled: "КПИСЛЕЬ", hint: "Точка на экране", answers: ["пиксель"] },
+      { scrambled: "ИВРУС", hint: "Вредоносная программа", answers: ["вирус"] },
+      { scrambled: "ФЙЛА", hint: "Поименованная область данных на диске", answers: ["файл"] },
+      { scrambled: "КОД", hint: "Текст программы", answers: ["код"] }
+    ];
+
+    // 6. Июнь: 12 утверждений Правда/Ложь
+    const JUN_TF = [
+      { t: "1. Пароль «123456» — надёжный, потому что его легко запомнить.", ans: false, exp: "Это один из самых взламываемых паролей в мире." },
+      { t: "2. Нельзя сообщать код из SMS незнакомым людям.", ans: true, exp: "Коды подтверждения нужны только вам для входа." },
+      { t: "3. Все письма в почте с пометкой «СРОЧНО! Вы выиграли!» — настоящие призы.", ans: false, exp: "Чаще всего это мошенничество (фишинг)." },
+      { t: "4. В Интернете нужно общаться вежливо, как и в реальной жизни.", ans: true, exp: "Это базовое правило сетевого этикета." },
+      { t: "5. Одним и тем же паролем удобно пользоваться на всех сайтах.", ans: false, exp: "Если взломают один сайт, под угрозой окажутся все остальные." },
+      { t: "6. Перед скачиванием программы нужно проверять, с какого сайта она загружается.", ans: true, exp: "Загружайте файлы только из проверенных источников." },
+      { t: "7. Двухфакторная аутентификация (2FA) повышает защиту аккаунта.", ans: true, exp: "Она добавляет второй барьер безопасности." },
+      { t: "8. Можно спокойно выкладывать в открытый доступ фото паспорта и адрес дома.", ans: false, exp: "Личные данные нельзя публиковать открыто." },
+      { t: "9. Антивирус помогает защитить компьютер от вредоносных программ.", ans: true, exp: "Антивирус сканирует файлы и блокирует угрозы." },
+      { t: "10. Ссылка в письме всегда ведёт туда, что на ней написано.", ans: false, exp: "Текст ссылки можно подделать — проверяйте реальный адрес." },
+      { t: "11. Обновления системы и браузера часто закрывают уязвимости безопасности.", ans: true, exp: "Обновления делают устройства безопаснее." },
+      { t: "12. На чужом компьютере после работы нужно выйти из своего аккаунта.", ans: true, exp: "Иначе следующий пользователь получит доступ к вашим данным." }
+    ];
+
+    // 7. Июль: 16 объектов по 4 корзинам
+    const JUL_BINS = [
+      { id: "in", name: "Устройства ввода" },
+      { id: "out", name: "Устройства вывода" },
+      { id: "store", name: "Хранение данных" },
+      { id: "soft", name: "Программы" }
+    ];
+    const JUL_ITEMS = [
+      { id: "i1", label: "Клавиатура", bin: "in" },
+      { id: "i2", label: "Мышь", bin: "in" },
+      { id: "i3", label: "Микрофон", bin: "in" },
+      { id: "i4", label: "Сканер", bin: "in" },
+      { id: "i5", label: "Монитор", bin: "out" },
+      { id: "i6", label: "Принтер", bin: "out" },
+      { id: "i7", label: "Колонки", bin: "out" },
+      { id: "i8", label: "Проектор", bin: "out" },
+      { id: "i9", label: "SSD-диск", bin: "store" },
+      { id: "i10", label: "Флешка", bin: "store" },
+      { id: "i11", label: "Жёсткий диск (HDD)", bin: "store" },
+      { id: "i12", label: "Карта памяти", bin: "store" },
+      { id: "i13", label: "Браузер", bin: "soft" },
+      { id: "i14", label: "Антивирус", bin: "soft" },
+      { id: "i15", label: "Текстовый редактор", bin: "soft" },
+      { id: "i16", label: "Архиватор", bin: "soft" }
+    ];
+
+    // 8. Август: 5 шифров
+    const AUG_CIPHERS = [
+      { type: "Двоичный код → число", code: "101", answers: ["5", "пять"], hint: "1·4 + 0·2 + 1·1" },
+      { type: "Двоичный код → число", code: "1010", answers: ["10", "десять"], hint: "1·8 + 0·4 + 1·2 + 0·1" },
+      { type: "Шифр Цезаря (+1 буква по русскому алфавиту)", code: "ВЙУ", answers: ["бит", "bit"], hint: "Сдвинь каждую букву на 1 назад: В→Б, Й→И, У→Т" },
+      { type: "Шифр Цезаря (+1 буква по русскому алфавиту)", code: "ЛПЕ", answers: ["код", "code"], hint: "Сдвинь каждую букву на 1 назад: Л→К, П→О, Е→Д" },
+      { type: "Азбука Морзе", code: "-.- --- -..", answers: ["код", "code"], hint: "-.- = К, --- = О, -.. = Д" }
+    ];
+
+    // 9. Сентябрь: 5 фрагментов кода (найди строку с ошибкой)
+    const SEP_BUGS = [
+      {
+        title: "1. Вывод приветствия",
+        lines: ["name = 'Аня'", "pint('Привет, ' + name)", "print('Готово')"],
+        bugLine: 1,
+        hint: "Опечатка в имени функции print."
+      },
+      {
+        title: "2. Проверка условия",
+        lines: ["x = 10", "if x > 5", "    print('Больше 5')"],
+        bugLine: 1,
+        hint: "После условия if забыли двоеточие (:)."
+      },
+      {
+        title: "3. Сложение чисел",
+        lines: ["a = 5", "b = '3'", "print(a + b)"],
+        bugLine: 2,
+        hint: "Нельзя складывать число и строку напрямую."
+      },
+      {
+        title: "4. Цикл for",
+        lines: ["for i in range(3):", "print(i)", "print('Конец')"],
+        bugLine: 1,
+        hint: "Внутри цикла нужен отступ (пробелы)."
+      },
+      {
+        title: "5. Закрытая скобка",
+        lines: ["print('Старт')", "print('Ура!'", "print('Финиш')"],
+        bugLine: 1,
+        hint: "Не хватает закрывающей круглой скобки."
+      }
+    ];
+
+    // 10. Октябрь: 4 цепочки для сортировки по порядку
+    const OCT_CHAINS = [
+      {
+        title: "1. Единицы измерения (от меньшей к большей)",
+        correct: ["Бит", "Байт", "Килобайт", "Мегабайт", "Гигабайт", "Терабайт"]
+      },
+      {
+        title: "2. Этапы создания программы",
+        correct: ["Постановка задачи", "Составление алгоритма", "Написание кода", "Тестирование и отладка"]
+      },
+      {
+        title: "3. Алгоритм «Приготовить чай»",
+        correct: ["Налить воду в чайник", "Вскипятить воду", "Положить заварку в чашку", "Налить кипяток"]
+      },
+      {
+        title: "4. Открытие сайта в браузере",
+        correct: ["Ввести адрес (URL)", "Отправить запрос на сервер", "Получить HTML-страницу", "Отобразить страницу на экране"]
+      }
+    ];
+
+    // 11. Ноябрь: 10 определений (впиши термин)
+    const NOV_WORDS = [
+      { clue: "1. «Мозг» компьютера, выполняющий команды и вычисления", answers: ["процессор", "cpu", "цп"] },
+      { clue: "2. Устройство для вывода изображения на экран", answers: ["монитор", "monitor", "дисплей"] },
+      { clue: "3. Программа для создания и редактирования текстовых документов", answers: ["текстовый редактор", "word", "редактор"] },
+      { clue: "4. Временная быстрая память компьютера", answers: ["ram", "озу", "оперативная память"] },
+      { clue: "5. Программа для защиты от вредоносного ПО", answers: ["антивирус", "antivirus"] },
+      { clue: "6. Устройство для ввода текстовых данных с клавишами", answers: ["клавиатура", "keyboard"] },
+      { clue: "7. Программа для сжатия файлов в архив", answers: ["архиватор", "archiver"] },
+      { clue: "8. Устройство для печати документов на бумаге", answers: ["принтер", "printer"] },
+      { clue: "9. Быстрый твердотельный накопитель без движущихся частей", answers: ["ssd", "ссд"] },
+      { clue: "10. Главная программа, управляющая всем компьютером (Windows, Linux, macOS)", answers: ["операционная система", "ос", "os"] }
+    ];
+
+    // 12. Декабрь: 10 комбинированных вопросов
+    const DEC_QUIZ = [
+      { type: "single", q: "1. Что из перечисленного является устройством ввода?", opts: ["Монитор", "Клавиатура", "Принтер", "Колонки"], correct: 1 },
+      { type: "single", q: "2. Сколько бит в 2 байтах?", opts: ["8", "12", "16", "20"], correct: 2 },
+      { type: "input", q: "3. Как называется пошаговый план решения задачи?", answers: ["алгоритм", "algorithm"] },
+      { type: "single", q: "4. Какое расширение у файла на языке Python?", opts: [".jpg", ".mp3", ".py", ".zip"], correct: 2 },
+      { type: "single", q: "5. Что защищает аккаунт лучше всего?", opts: ["123456", "qwerty", "Длинный пароль + 2FA", "Дата рождения"], correct: 2 },
+      { type: "input", q: "6. Назови точку, из которой состоит изображение на экране.", answers: ["пиксель", "pixel"] },
+      { type: "single", q: "7. Какой тег/язык используется для создания структуры веб-страницы?", opts: ["HTML", "MP4", "PNG", "RAM"], correct: 0 },
+      { type: "single", q: "8. Какая конструкция повторяет действия в программе?", opts: ["Цикл", "Пароль", "Папка", "Мышь"], correct: 0 },
+      { type: "input", q: "9. Как называется ошибка в программе?", answers: ["баг", "bug", "ошибка"] },
+      { type: "single", q: "10. Что нужно сделать, закончив работу на чужом компьютере?", opts: ["Оставить аккаунт открытым", "Выйти из аккаунта", "Сохранить пароль", "Ничего"], correct: 1 }
+    ];
+
+    // ===================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ =====================
+    let state = {
+      studentName: "",
+      studentClass: "",
+      currentMonth: 1,
+      completed: {}, // { [monthId]: true }
+      score: 0,
+      timeLeft: TOTAL_TIME_SEC,
+      timerRunning: false,
+      answers: {}, // для сохранения прогресса по заданиям
+      updatedAt: null
+    };
+
+    let timerInterval = null;
+    let memState = { cards: [], flipped: [], matchedPairs: 0, lock: false };
+    let febState = { leftSel: null, rightItems: [], matched: {} };
+    let julState = { selectedChip: null, placements: {} }; // itemId -> binId
+    let octState = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Не удалось загрузить сохранение:", e);
+      }
+      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentClass").value = state.studentClass || "";
+    }
+
+    function saveState() {
+      try {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Не удалось сохранить:", e);
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateHeaderUI() {
+      const doneCount = Object.keys(state.completed).length;
+      document.getElementById("progressText").textContent = `${doneCount}/12 месяцев`;
+      document.getElementById("progressFill").style.width = `${Math.round((doneCount / 12) * 100)}%`;
+      document.getElementById("scoreDisplay").textContent = state.score;
+      document.getElementById("timerDisplay").textContent = formatTime(state.timeLeft);
+      document.getElementById("btnTimerToggle").textContent = state.timerRunning ? "Пауза" : "Старт";
+
+      const mObj = MONTHS.find(m => m.id === state.currentMonth);
+      const seasonObj = SEASONS.find(s => s.id === mObj.season);
+      document.body.setAttribute("data-season", mObj.season);
+      document.getElementById("seasonBadge").textContent = seasonObj.icon;
+    }
+
+    function toggleTimer() {
+      state.timerRunning = !state.timerRunning;
+      if (state.timerRunning) {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (state.timeLeft > 0) {
+            state.timeLeft--;
+            document.getElementById("timerDisplay").textContent = formatTime(state.timeLeft);
+            if (state.timeLeft % 10 === 0) saveState();
+          } else {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            updateHeaderUI();
+            showResultModal();
+          }
+        }, 1000);
+      } else {
+        clearInterval(timerInterval);
+      }
+      updateHeaderUI();
+      saveState();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      state.timerRunning = false;
+      state.timeLeft = TOTAL_TIME_SEC;
+      updateHeaderUI();
+      saveState();
+    }
+
+    function renderNavigation() {
+      const currentM = MONTHS.find(m => m.id === state.currentMonth);
+      const tabsEl = document.getElementById("seasonTabs");
+      tabsEl.innerHTML = SEASONS.map(s => `
+        <button class="season-tab ${currentM.season === s.id ? "active" : ""}" onclick="selectSeason('${s.id}')">
+          <span>${s.icon}</span> ${s.name}
+        </button>
+      `).join("");
+
+      const gridEl = document.getElementById("monthsGrid");
+      gridEl.innerHTML = MONTHS.map(m => {
+        const done = !!state.completed[m.id];
+        return `
+          <button class="month-btn ${m.id === state.currentMonth ? "active" : ""} ${done ? "done" : ""}" onclick="openMonth(${m.id})">
+            <div class="m-top">
+              <span>${m.id}. ${m.name}</span>
+              <span>${done ? "✅" : "○"}</span>
+            </div>
+            <div class="m-sub">${m.typeName}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectSeason(seasonId) {
+      const s = SEASONS.find(x => x.id === seasonId);
+      if (s && s.months.length) openMonth(s.months[0]);
+    }
+
+    function openMonth(id) {
+      state.currentMonth = id;
+      saveState();
+      updateHeaderUI();
+      renderNavigation();
+      renderStage();
+    }
+
+    function setFeedback(type, msg) {
+      const el = document.getElementById("taskFeedback");
+      el.className = `feedback show ${type}`;
+      el.textContent = msg;
+    }
+
+    function clearFeedback() {
+      const el = document.getElementById("taskFeedback");
+      el.className = "feedback";
+      el.textContent = "";
+    }
+
+    function markMonthCompleted(monthId, bonusMsg) {
+      const m = MONTHS.find(x => x.id === monthId);
+      if (!state.completed[monthId]) {
+        state.completed[monthId] = true;
+        state.score += m.points;
+        saveState();
+        updateHeaderUI();
+        renderNavigation();
+        document.getElementById("heroStatus").innerHTML = `<span class="pill" style="background:var(--ok-soft); color:#166534; border-color:#86efac;">✅ Пройдено (+${m.points})</span>`;
+      }
+      document.getElementById("factCard").classList.add("show");
+      setFeedback("ok", bonusMsg || `Отлично! Месяц «${m.name}» пройден!`);
+      if (monthId === 12 || Object.keys(state.completed).length === 12) {
+        launchConfetti();
+      }
+    }
+
+    function renderStage() {
+      const m = MONTHS.find(x => x.id === state.currentMonth);
+      const s = SEASONS.find(x => x.id === m.season);
+      document.getElementById("heroSvg").innerHTML = getMonthSVG(m.id, m.season);
+      document.getElementById("heroSeason").textContent = `${s.icon} ${s.name} · Задание ${m.id} из 12`;
+      document.getElementById("heroTitle").textContent = `${m.name} — ${m.title}`;
+      document.getElementById("heroDesc").textContent = m.desc;
+      document.getElementById("factText").textContent = m.fact;
+      document.getElementById("heroStatus").innerHTML = state.completed[m.id]
+        ? `<span class="pill" style="background:var(--ok-soft); color:#166534; border-color:#86efac;">✅ Пройдено</span>`
+        : `<span class="pill">Награда: +${m.points} очков</span>`;
+
+      document.getElementById("factCard").classList.toggle("show", !!state.completed[m.id]);
+      clearFeedback();
+
+      const container = document.getElementById("taskContainer");
+      switch (m.id) {
+        case 1: renderJanMemory(container); break;
+        case 2: renderFebMatch(container); break;
+        case 3: renderMarCloze(container); break;
+        case 4: renderAprQuiz(container); break;
+        case 5: renderMayAnagrams(container); break;
+        case 6: renderJunTF(container); break;
+        case 7: renderJulSort(container); break;
+        case 8: renderAugCiphers(container); break;
+        case 9: renderSepBugs(container); break;
+        case 10: renderOctOrder(container); break;
+        case 11: renderNovWords(container); break;
+        case 12: renderDecQuiz(container); break;
+      }
+
+      document.getElementById("btnPrevMonth").disabled = m.id === 1;
+      document.getElementById("btnNextMonth").disabled = m.id === 12;
+    }
+
+    // ============ 1. ЯНВАРЬ: Найди пару (64 карточки) ============
+    function initJanCards() {
+      const cards = [];
+      JAN_PAIRS.forEach(([a, b], idx) => {
+        cards.push({ uid: `${idx}a`, pairId: idx, text: a, matched: false });
+        cards.push({ uid: `${idx}b`, pairId: idx, text: b, matched: false });
+      });
+      memState = { cards: shuffle(cards), flipped: [], matchedPairs: 0, lock: false };
+    }
+
+    function renderJanMemory(container) {
+      if (!memState.cards.length) initJanCards();
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Открыто пар: <span id="memCount">${memState.matchedPairs}</span> / 32 (всего 64 карточки)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="initJanCards(); renderJanMemory(document.getElementById('taskContainer'));">🔀 Перемешать</button>
+          </div>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+      `;
+      const grid = document.getElementById("memoryGrid");
+      memState.cards.forEach((c, idx) => {
+        const el = document.createElement("div");
+        el.className = "mem-card" + (c.matched ? " matched" : "");
+        el.dataset.idx = idx;
+        el.innerHTML = `
+          <div class="mem-inner">
+            <div class="mem-face mem-front">❄️</div>
+            <div class="mem-face mem-back">${c.text}</div>
+          </div>
+        `;
+        el.addEventListener("click", () => flipMemCard(idx, el));
+        grid.appendChild(el);
+      });
+    }
+
+    function flipMemCard(idx, el) {
+      if (memState.lock) return;
+      const card = memState.cards[idx];
+      if (card.matched || memState.flipped.includes(idx)) return;
+
+      el.classList.add("flipped");
+      memState.flipped.push(idx);
+
+      if (memState.flipped.length === 2) {
+        const [i1, i2] = memState.flipped;
+        const c1 = memState.cards[i1];
+        const c2 = memState.cards[i2];
+        const el1 = document.querySelector(`.mem-card[data-idx="${i1}"]`);
+        const el2 = document.querySelector(`.mem-card[data-idx="${i2}"]`);
+
+        if (c1.pairId === c2.pairId) {
+          c1.matched = c2.matched = true;
+          el1.classList.add("matched");
+          el2.classList.add("matched");
+          memState.matchedPairs++;
+          document.getElementById("memCount").textContent = memState.matchedPairs;
+          memState.flipped = [];
+          if (memState.matchedPairs === 32) {
+            markMonthCompleted(1, "Невероятно! Ты нашёл все 32 пары из 64 карточек!");
+          }
+        } else {
+          memState.lock = true;
+          setTimeout(() => {
+            el1.classList.remove("flipped");
+            el2.classList.remove("flipped");
+            memState.flipped = [];
+            memState.lock = false;
+          }, 700);
+        }
+      }
+    }
+
+    // ============ 2. ФЕВРАЛЬ: Сопоставление 16 терминов ============
+    function initFeb() {
+      febState = {
+        leftSel: null,
+        rightItems: shuffle(FEB_PAIRS.map((p, i) => ({ id: i, text: p[1] }))),
+        matched: {}
+      };
+    }
+
+    function renderFebMatch(container) {
+      if (!febState.rightItems.length) initFeb();
+      const pairedCount = Object.keys(febState.matched).length;
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Соединено пар: ${pairedCount} / 16</strong>
+          <button class="btn btn-ghost btn-sm" onclick="initFeb(); renderFebMatch(document.getElementById('taskContainer'));">↺ Сбросить</button>
+        </div>
+        <div class="match-layout">
+          <div class="match-col" id="febLeft"></div>
+          <div class="match-col" id="febRight"></div>
+        </div>
+      `;
+      const leftEl = document.getElementById("febLeft");
+      FEB_PAIRS.forEach((p, i) => {
+        const isMatched = febState.matched[i] !== undefined;
+        const btn = document.createElement("button");
+        btn.className = "match-item" + (febState.leftSel === i ? " selected" : "") + (isMatched ? " paired" : "");
+        btn.innerHTML = `<span>${p[0]}</span><span class="badge-num">${isMatched ? "✓" : i + 1}</span>`;
+        btn.onclick = () => {
+          if (isMatched) return;
+          febState.leftSel = i;
+          renderFebMatch(container);
+        };
+        leftEl.appendChild(btn);
+      });
+
+      const rightEl = document.getElementById("febRight");
+      febState.rightItems.forEach(item => {
+        const isMatched = Object.values(febState.matched).includes(item.id);
+        const btn = document.createElement("button");
+        btn.className = "match-item" + (isMatched ? " paired" : "");
+        btn.innerHTML = `<span>${item.text}</span><span>${isMatched ? "✅" : ""}</span>`;
+        btn.onclick = () => {
+          if (isMatched || febState.leftSel === null) return;
+          if (febState.leftSel === item.id) {
+            febState.matched[febState.leftSel] = item.id;
+            febState.leftSel = null;
+            clearFeedback();
+            renderFebMatch(container);
+            if (Object.keys(febState.matched).length === 16) {
+              markMonthCompleted(2, "Прекрасно! Все 16 терминов сопоставлены верно!");
+            }
+          } else {
+            setFeedback("warn", "Не совсем так. Попробуй подобрать другое определение к выбранному термину.");
+          }
+        };
+        rightEl.appendChild(btn);
+      });
+    }
+
+    // ============ 3. МАРТ: 10 пропусков ============
+    function renderMarCloze(container) {
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Заполни все 10 пропусков (регистр и раскладка учитываются)</strong>
+          <button class="btn btn-sm" id="btnCheckMar">Проверить все</button>
+        </div>
+        <div class="cloze-list">
+          ${MAR_CLOZE.map((c, i) => `
+            <div class="cloze-row">
+              ${c.before}
+              <input class="cloze-input" data-idx="${i}" value="${(state.answers.mar && state.answers.mar[i]) || ""}" placeholder="..." />
+              ${c.after}
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("btnCheckMar").onclick = () => {
+        const inputs = container.querySelectorAll(".cloze-input");
+        let ok = 0;
+        const vals = [];
+        inputs.forEach((inp, i) => {
+          vals.push(inp.value);
+          inp.classList.remove("ok", "bad");
+          if (isCorrectAnswer(inp.value, MAR_CLOZE[i].answers)) {
+            inp.classList.add("ok");
+            ok++;
+          } else {
+            inp.classList.add("bad");
+          }
+        });
+        state.answers.mar = vals;
+        saveState();
+        if (ok === MAR_CLOZE.length) {
+          markMonthCompleted(3, "Блестяще! Все 10 пропусков заполнены правильно!");
+        } else {
+          setFeedback("warn", `Верно: ${ok} из 10. Подсвеченные красным поля можно исправить и проверить снова.`);
+        }
+      };
+    }
+
+    // ============ 4. АПРЕЛЬ: Тест 10 вопросов ============
+    function renderAprQuiz(container) {
+      const saved = state.answers.apr || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Ответь на 10 вопросов по кодированию и двоичному коду</strong>
+          <button class="btn btn-sm" id="btnCheckApr">Проверить тест</button>
+        </div>
+        ${APR_QUIZ.map((q, qi) => `
+          <div class="q-card">
+            <h4>${q.q}</h4>
+            <div class="options-grid">
+              ${q.opts.map((opt, oi) => `
+                <button class="opt-btn ${saved[qi] === oi ? "selected" : ""}" data-q="${qi}" data-o="${oi}">${opt}</button>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+      container.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.onclick = () => {
+          const qi = Number(btn.dataset.q);
+          const oi = Number(btn.dataset.o);
+          state.answers.apr = state.answers.apr || {};
+          state.answers.apr[qi] = oi;
+          saveState();
+          renderAprQuiz(container);
+        };
+      });
+      document.getElementById("btnCheckApr").onclick = () => {
+        const ans = state.answers.apr || {};
+        let ok = 0;
+        APR_QUIZ.forEach((q, qi) => {
+          if (ans[qi] === q.correct) ok++;
+        });
+        if (ok === APR_QUIZ.length) {
+          markMonthCompleted(4, "Супер! 10 из 10 верных ответов в тесте!");
+        } else {
+          setFeedback("warn", `Правильных ответов: ${ok} из 10. Проверь остальные вопросы и нажми «Проверить тест» ещё раз.`);
+        }
+      };
+    }
+
+    // ============ 5. МАЙ: Анаграммы (10 слов) ============
+    function renderMayAnagrams(container) {
+      const saved = state.answers.may || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Расшифруй 10 терминов из перемешанных букв</strong>
+          <button class="btn btn-sm" id="btnCheckMay">Проверить</button>
+        </div>
+        <div class="anagram-grid">
+          ${MAY_ANAGRAMS.map((a, i) => `
+            <div class="anagram-card">
+              <div class="letters-row">
+                ${a.scrambled.split("").map(ch => `<span class="letter-tile">${ch}</span>`).join("")}
+              </div>
+              <small style="color:var(--muted);">Подсказка: ${a.hint}</small>
+              <input class="cloze-input" style="width:100%; margin:0;" data-idx="${i}" value="${saved[i] || ""}" placeholder="Твой ответ..." />
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("btnCheckMay").onclick = () => {
+        let ok = 0;
+        const vals = {};
+        container.querySelectorAll("input").forEach((inp, i) => {
+          vals[i] = inp.value;
+          inp.classList.remove("ok", "bad");
+          if (isCorrectAnswer(inp.value, MAY_ANAGRAMS[i].answers)) {
+            inp.classList.add("ok");
+            ok++;
+          } else {
+            inp.classList.add("bad");
+          }
+        });
+        state.answers.may = vals;
+        saveState();
+        if (ok === MAY_ANAGRAMS.length) {
+          markMonthCompleted(5, "Ура! Все 10 анаграмм разгаданы!");
+        } else {
+          setFeedback("warn", `Отгадано: ${ok} из 10. Исправь выделенные поля.`);
+        }
+      };
+    }
+
+    // ============ 6. ИЮНЬ: Правда или ложь (12) ============
+    function renderJunTF(container) {
+      const saved = state.answers.jun || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Определи правду и ложь в 12 утверждениях</strong>
+          <button class="btn btn-sm" id="btnCheckJun">Проверить</button>
+        </div>
+        ${JUN_TF.map((item, i) => `
+          <div class="q-card">
+            <h4>${item.t}</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="opt-btn ${saved[i] === true ? "selected" : ""}" onclick="setJunAns(${i}, true)">✅ Правда</button>
+              <button class="opt-btn ${saved[i] === false ? "selected" : ""}" onclick="setJunAns(${i}, false)">❌ Ложь</button>
+            </div>
+            ${saved[i] !== undefined ? `<small style="display:block; margin-top:6px; color:${saved[i] === item.ans ? "#166534" : "#991b1b"};">${saved[i] === item.ans ? "Верно! " : "Неверно. "}${item.exp}</small>` : ""}
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckJun").onclick = () => {
+        let ok = 0;
+        JUN_TF.forEach((item, i) => { if (saved[i] === item.ans) ok++; });
+        if (ok === JUN_TF.length) {
+          markMonthCompleted(6, "Отлично! Ты знаешь все правила кибербезопасности!");
+        } else {
+          setFeedback("warn", `Правильных ответов: ${ok} из 12. Переключи неверные утверждения.`);
+        }
+      };
+    }
+
+    function setJunAns(idx, val) {
+      state.answers.jun = state.answers.jun || {};
+      state.answers.jun[idx] = val;
+      saveState();
+      renderJunTF(document.getElementById("taskContainer"));
+    }
+
+    // ============ 7. ИЮЛЬ: Сортировка 16 объектов ============
+    function renderJulSort(container) {
+      const placedIds = Object.keys(julState.placements);
+      const pool = JUL_ITEMS.filter(it => !placedIds.includes(it.id));
+
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Распределено: ${placedIds.length} / 16 (нажми на карточку, затем на корзину)</strong>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="btnResetJul">↺ Сбросить</button>
+            <button class="btn btn-sm" id="btnCheckJul">Проверить</button>
+          </div>
+        </div>
+        <div class="pool-box" id="julPool">
+          ${pool.length ? pool.map(it => `
+            <span class="drag-chip ${julState.selectedChip === it.id ? "active" : ""}" draggable="true" data-id="${it.id}">${it.label}</span>
+          `).join("") : `<span style="color:var(--muted); font-size:13px;">Все карточки распределены! Нажми «Проверить».</span>`}
+        </div>
+        <div class="bins-grid">
+          ${JUL_BINS.map(bin => {
+            const items = JUL_ITEMS.filter(it => julState.placements[it.id] === bin.id);
+            return `
+              <div class="bin" data-bin="${bin.id}">
+                <h4>${bin.name}</h4>
+                <div class="bin-items">
+                  ${items.map(it => `<span class="drag-chip" style="border-color:#94a3b8;" data-remove="${it.id}">${it.label} ✕</span>`).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("#julPool .drag-chip").forEach(chip => {
+        chip.onclick = () => {
+          julState.selectedChip = julState.selectedChip === chip.dataset.id ? null : chip.dataset.id;
+          renderJulSort(container);
+        };
+        chip.ondragstart = e => e.dataTransfer.setData("text/plain", chip.dataset.id);
+      });
+
+      container.querySelectorAll(".bin").forEach(binEl => {
+        binEl.onclick = e => {
+          if (e.target.dataset.remove) {
+            delete julState.placements[e.target.dataset.remove];
+            renderJulSort(container);
+            return;
+          }
+          if (julState.selectedChip) {
+            julState.placements[julState.selectedChip] = binEl.dataset.bin;
+            julState.selectedChip = null;
+            renderJulSort(container);
+          }
+        };
+        binEl.ondragover = e => e.preventDefault();
+        binEl.ondrop = e => {
+          e.preventDefault();
+          const id = e.dataTransfer.getData("text/plain");
+          if (id) {
+            julState.placements[id] = binEl.dataset.bin;
+            renderJulSort(container);
+          }
+        };
+      });
+
+      document.getElementById("btnResetJul").onclick = () => {
+        julState = { selectedChip: null, placements: {} };
+        renderJulSort(container);
+      };
+
+      document.getElementById("btnCheckJul").onclick = () => {
+        let ok = 0;
+        JUL_ITEMS.forEach(it => { if (julState.placements[it.id] === it.bin) ok++; });
+        if (ok === JUL_ITEMS.length) {
+          markMonthCompleted(7, "Прекрасно! Все 16 объектов распределены по верным корзинам!");
+        } else {
+          setFeedback("warn", `Верно распределено: ${ok} из 16. Убери лишние карточки крестиком и перенеси их в правильные корзины.`);
+        }
+      };
+    }
+
+    // ============ 8. АВГУСТ: Шифры (5) ============
+    function renderAugCiphers(container) {
+      const saved = state.answers.aug || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Расшифруй 5 секретных кодов</strong>
+          <button class="btn btn-sm" id="btnCheckAug">Проверить</button>
+        </div>
+        <div class="cipher-table">
+          <span class="cipher-chip">2¹=2</span>
+          <span class="cipher-chip">2²=4</span>
+          <span class="cipher-chip">2³=8</span>
+          <span class="cipher-chip">К: -.-</span>
+          <span class="cipher-chip">О: ---</span>
+          <span class="cipher-chip">Д: -..</span>
+        </div>
+        ${AUG_CIPHERS.map((c, i) => `
+          <div class="q-card">
+            <div style="font-size:12px; color:var(--muted); font-weight:700;">${c.type}</div>
+            <div style="font-size:20px; font-weight:800; letter-spacing:2px; margin:6px 0;">${c.code}</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <input class="cloze-input" style="margin:0;" data-idx="${i}" value="${saved[i] || ""}" placeholder="Ответ..." />
+              <small style="color:var(--muted);">Подсказка: ${c.hint}</small>
+            </div>
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckAug").onclick = () => {
+        let ok = 0;
+        const vals = {};
+        container.querySelectorAll("input").forEach((inp, i) => {
+          vals[i] = inp.value;
+          inp.classList.remove("ok", "bad");
+          if (isCorrectAnswer(inp.value, AUG_CIPHERS[i].answers)) {
+            inp.classList.add("ok");
+            ok++;
+          } else {
+            inp.classList.add("bad");
+          }
+        });
+        state.answers.aug = vals;
+        saveState();
+        if (ok === AUG_CIPHERS.length) {
+          markMonthCompleted(8, "Браво! Все 5 шифров успешно взломаны!");
+        } else {
+          setFeedback("warn", `Расшифровано: ${ok} из 5. Используй подсказки!`);
+        }
+      };
+    }
+
+    // ============ 9. СЕНТЯБРЬ: Дебаггер (5) ============
+    function renderSepBugs(container) {
+      const saved = state.answers.sep || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Кликни на строку с ошибкой в каждом из 5 фрагментов кода</strong>
+          <button class="btn btn-sm" id="btnCheckSep">Проверить</button>
+        </div>
+        ${SEP_BUGS.map((b, bi) => `
+          <div class="q-card">
+            <h4>${b.title}</h4>
+            <div class="code-box">
+              ${b.lines.map((ln, li) => `
+                <div class="code-line ${saved[bi] === li ? "selected" : ""}" onclick="pickBugLine(${bi}, ${li})">
+                  <span class="line-no">${li + 1}</span>
+                  <span>${ln}</span>
+                </div>
+              `).join("")}
+            </div>
+            <small style="color:var(--muted);">Подсказка: ${b.hint}</small>
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckSep").onclick = () => {
+        let ok = 0;
+        SEP_BUGS.forEach((b, bi) => { if (saved[bi] === b.bugLine) ok++; });
+        if (ok === SEP_BUGS.length) {
+          markMonthCompleted(9, "Отличная работа дебаггера! Все 5 ошибок найдены!");
+        } else {
+          setFeedback("warn", `Найдено ошибок: ${ok} из 5. Внимательно проверь оставшиеся фрагменты.`);
+        }
+      };
+    }
+
+    function pickBugLine(bi, li) {
+      state.answers.sep = state.answers.sep || {};
+      state.answers.sep[bi] = li;
+      saveState();
+      renderSepBugs(document.getElementById("taskContainer"));
+    }
+
+    // ============ 10. ОКТЯБРЬ: Расставь по порядку (4 цепочки) ============
+    function renderOctOrder(container) {
+      OCT_CHAINS.forEach((ch, ci) => {
+        if (!octState[ci]) octState[ci] = shuffle(ch.correct);
+      });
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Используй стрелки ↑ ↓ для сборки правильного порядка</strong>
+          <button class="btn btn-sm" id="btnCheckOct">Проверить</button>
+        </div>
+        ${OCT_CHAINS.map((ch, ci) => `
+          <div class="q-card">
+            <h4>${ch.title}</h4>
+            <div class="order-list">
+              ${octState[ci].map((item, idx) => `
+                <div class="order-row">
+                  <span>${idx + 1}. ${item}</span>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-ghost btn-sm" onclick="moveOct(${ci}, ${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+                    <button class="btn btn-ghost btn-sm" onclick="moveOct(${ci}, ${idx}, 1)" ${idx === octState[ci].length - 1 ? "disabled" : ""}>↓</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckOct").onclick = () => {
+        let ok = 0;
+        OCT_CHAINS.forEach((ch, ci) => {
+          if (JSON.stringify(octState[ci]) === JSON.stringify(ch.correct)) ok++;
+        });
+        if (ok === OCT_CHAINS.length) {
+          markMonthCompleted(10, "Идеально! Все 4 цепочки выстроены в верном порядке!");
+        } else {
+          setFeedback("warn", `Правильных цепочек: ${ok} из 4. Проверь порядок элементов.`);
+        }
+      };
+    }
+
+    function moveOct(ci, idx, dir) {
+      const arr = octState[ci];
+      const next = idx + dir;
+      if (next < 0 || next >= arr.length) return;
+      [arr[idx], arr[next]] = [arr[next], arr[idx]];
+      renderOctOrder(document.getElementById("taskContainer"));
+    }
+
+    // ============ 11. НОЯБРЬ: 10 терминов ПК ============
+    function renderNovWords(container) {
+      const saved = state.answers.nov || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Впиши 10 терминов по определениям</strong>
+          <button class="btn btn-sm" id="btnCheckNov">Проверить</button>
+        </div>
+        ${NOV_WORDS.map((w, i) => `
+          <div class="word-clue">
+            <span style="flex:1 1 280px; font-weight:600; font-size:14px;">${w.clue}</span>
+            <input class="cloze-input" style="margin:0;" data-idx="${i}" value="${saved[i] || ""}" placeholder="Термин..." />
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckNov").onclick = () => {
+        let ok = 0;
+        const vals = {};
+        container.querySelectorAll("input").forEach((inp, i) => {
+          vals[i] = inp.value;
+          const row = inp.closest(".word-clue");
+          inp.classList.remove("ok", "bad");
+          row.classList.remove("ok");
+          if (isCorrectAnswer(inp.value, NOV_WORDS[i].answers)) {
+            inp.classList.add("ok");
+            row.classList.add("ok");
+            ok++;
+          } else {
+            inp.classList.add("bad");
+          }
+        });
+        state.answers.nov = vals;
+        saveState();
+        if (ok === NOV_WORDS.length) {
+          markMonthCompleted(11, "Великолепно! Все 10 терминов ПК отгаданы!");
+        } else {
+          setFeedback("warn", `Отгадано: ${ok} из 10. Исправь выделенные поля.`);
+        }
+      };
+    }
+
+    // ============ 12. ДЕКАБРЬ: Финальный квиз-микс (10) ============
+    function renderDecQuiz(container) {
+      const saved = state.answers.dec || {};
+      container.innerHTML = `
+        <div class="task-toolbar">
+          <strong>Финальный квиз-микс из 10 вопросов</strong>
+          <button class="btn btn-ok btn-sm" id="btnCheckDec">Завершить финал</button>
+        </div>
+        ${DEC_QUIZ.map((q, qi) => `
+          <div class="q-card">
+            <h4>${q.q}</h4>
+            ${q.type === "single" ? `
+              <div class="options-grid">
+                ${q.opts.map((opt, oi) => `
+                  <button class="opt-btn ${saved[qi] === oi ? "selected" : ""}" onclick="setDecAns(${qi}, ${oi})">${opt}</button>
+                `).join("")}
+              </div>
+            ` : `
+              <input class="cloze-input" style="margin:0; width:240px;" value="${saved[qi] || ""}" oninput="setDecInput(${qi}, this.value)" placeholder="Впиши ответ..." />
+            `}
+          </div>
+        `).join("")}
+      `;
+      document.getElementById("btnCheckDec").onclick = () => {
+        const ans = state.answers.dec || {};
+        let ok = 0;
+        DEC_QUIZ.forEach((q, qi) => {
+          if (q.type === "single" && ans[qi] === q.correct) ok++;
+          if (q.type === "input" && isCorrectAnswer(ans[qi], q.answers)) ok++;
+        });
+        if (ok === DEC_QUIZ.length) {
+          markMonthCompleted(12, "ПОЗДРАВЛЯЕМ! Ты прошёл финальный квиз на 10 из 10!");
+        } else {
+          setFeedback("warn", `Правильных ответов: ${ok} из 10. Проверь остальные вопросы.`);
+        }
+      };
+    }
+
+    function setDecAns(qi, oi) {
+      state.answers.dec = state.answers.dec || {};
+      state.answers.dec[qi] = oi;
+      saveState();
+      renderDecQuiz(document.getElementById("taskContainer"));
+    }
+
+    function setDecInput(qi, val) {
+      state.answers.dec = state.answers.dec || {};
+      state.answers.dec[qi] = val;
+      saveState();
+    }
+
+    // ============ МОДАЛКИ, ЭКСПОРТ CSV/JSON ============
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function showResultModal() {
+      const done = Object.keys(state.completed).length;
+      const spent = TOTAL_TIME_SEC - state.timeLeft;
+      const name = state.studentName.trim() || "Ученик";
+      const cls = state.studentClass.trim() || "—";
+      document.getElementById("certText").textContent = `${name} (класс: ${cls}) завершил(а) экспедицию «12 месяцев и сезоны»!`;
+      document.getElementById("certDone").textContent = `${done}/12`;
+      document.getElementById("certScore").textContent = state.score;
+      document.getElementById("certTime").textContent = formatTime(spent);
+      document.getElementById("resultModal").classList.add("show");
+      if (done === 12) launchConfetti();
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const spent = formatTime(TOTAL_TIME_SEC - state.timeLeft);
+      const header = "Имя;Класс;Очки;Пройдено месяцев;Затраченное время;Дата\n";
+      const row = `${state.studentName || "Ученик"};${state.studentClass || "-"};${state.score};${Object.keys(state.completed).length}/12;${spent};${new Date().toLocaleString("ru-RU")}\n`;
+      downloadFile("informatics_quest_report.csv", "\uFEFF" + header + row, "text/csv;charset=utf-8;");
+    }
+
+    function exportJSON() {
+      downloadFile("informatics_quest_report.json", JSON.stringify(state, null, 2), "application/json");
+    }
+
+    function renderTeacherTable() {
+      const rows = MONTHS.map(m => `
+        <tr>
+          <td>${m.id}. ${m.name}</td>
+          <td>${m.typeName}</td>
+          <td>${state.completed[m.id] ? "✅ Пройдено" : "⏳ Не пройдено"}</td>
+          <td>${state.completed[m.id] ? m.points : 0}</td>
+        </tr>
+      `).join("");
+      document.getElementById("teacherTableWrap").innerHTML = `
+        <p style="font-size:13px;"><strong>Ученик:</strong> ${state.studentName || "—"} | <strong>Класс:</strong> ${state.studentClass || "—"} | <strong>Очки:</strong> ${state.score}</p>
+        <table>
+          <thead><tr><th>Месяц</th><th>Тип задания</th><th>Статус</th><th>Баллы</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    // ============ КОНФЕТТИ ============
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        c: ["#0ea5e9", "#22c55e", "#f59e0b", "#ec4899", "#8b5cf6"][Math.floor(Math.random() * 5)],
+        vy: 2 + Math.random() * 4,
+        vx: -2 + Math.random() * 4
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frame++;
+        if (frame < 160) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // ============ ИНИЦИАЛИЗАЦИЯ ============
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateHeaderUI();
+      renderNavigation();
+      renderStage();
+
+      document.getElementById("studentName").addEventListener("input", e => {
+        state.studentName = e.target.value;
+        saveState();
+      });
+      document.getElementById("studentClass").addEventListener("input", e => {
+        state.studentClass = e.target.value;
+        saveState();
+      });
+      document.getElementById("btnTimerToggle").addEventListener("click", toggleTimer);
+      document.getElementById("btnTimerReset").addEventListener("click", resetTimer);
+      document.getElementById("btnFinish").addEventListener("click", showResultModal);
+      document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+      document.getElementById("btnExportJSON").addEventListener("click", exportJSON);
+
+      document.getElementById("btnPrevMonth").addEventListener("click", () => {
+        if (state.currentMonth > 1) openMonth(state.currentMonth - 1);
+      });
+      document.getElementById("btnNextMonth").addEventListener("click", () => {
+        if (state.currentMonth < 12) openMonth(state.currentMonth + 1);
+      });
+
+      document.getElementById("btnTeacher").addEventListener("click", () => {
+        document.getElementById("teacherModal").classList.add("show");
+      });
+      document.getElementById("btnTeacherLogin").addEventListener("click", () => {
+        const pin = document.getElementById("teacherPinInput").value.trim();
+        if (pin === TEACHER_PIN) {
+          document.getElementById("teacherPinView").style.display = "none";
+          document.getElementById("teacherContentView").style.display = "block";
+          document.getElementById("teacherPinError").textContent = "";
+          renderTeacherTable();
+        } else {
+          document.getElementById("teacherPinError").textContent = "Неверный PIN-код.";
+        }
+      });
+      document.getElementById("btnTeacherCSV").addEventListener("click", exportCSV);
+      document.getElementById("btnTeacherJSON").addEventListener("click", exportJSON);
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    });
+  </script>
+</body>
+</html>
